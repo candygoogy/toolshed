@@ -1,0 +1,17 @@
+{
+  // utility.candygoogy.dev: static files only, no Worker script ("main" is left out on purpose).
+  // site/build.ps1 fills dist/ from public/ and the script in the root of the repository.
+  //
+  // One rule in the candygoogy.dev zone completes it (Rules > URL Rewrite Rules). It gives PowerShell
+  // the script and everyone else the page:
+  //   if    ssl and http.host eq "utility.candygoogy.dev" and http.request.uri.path eq "/" and http.user_agent contains "PowerShell"
+  //   then  rewrite the path to /toolshed.ps1
+  // "ssl" matters: over plain HTTP the script must never be sent, only the redirect to HTTPS.
+  // Without the rule this still works: irm https://utility.candygoogy.dev/toolshed.ps1 | iex
+  "name": "toolshed-site",
+  "compatibility_date": "2026-12-15",
+  "routes": [{ "pattern": "utility.candygoogy.dev", "custom_domain": true }],
+  "workers_dev": false,
+  "preview_urls": false,
+  "assets": { "directory": "./dist", "not_found_handling": "404-page", "html_handling": "auto-trailing-slash" }
+}

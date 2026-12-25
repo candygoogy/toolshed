@@ -1,0 +1,36 @@
+name: Bug report
+description: Something in Toolshed doesn't work as it should.
+labels: ["bug"]
+body:
+  - type: input
+    id: tool
+    attributes:
+      label: Tool or page
+      placeholder: "Drive health"
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: What happened
+      description: What you did, what you expected and what you got. Copy the messages from the tool's window or card, or add a screenshot.
+    validations:
+      required: true
+  - type: textarea
+    id: system
+    attributes:
+      label: Your PC
+      description: On the Home page, press Copy summary and paste it here. It leaves out the PC name and your user name, but read it before you post it.
+      render: text
+    validations:
+      required: true
+  - type: dropdown
+    id: start
+    attributes:
+      label: How did you start it?
+      options:
+        - "The one-liner in a normal terminal"
+        - "The one-liner in an administrator terminal"
+        - "From the file"
+    validations:
+      required: true

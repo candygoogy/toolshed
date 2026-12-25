@@ -1,0 +1,25 @@
+name: Suggest a tool or an app
+description: Something that belongs in Toolshed.
+labels: ["enhancement"]
+body:
+  - type: input
+    id: name
+    attributes:
+      label: Name and official page
+      placeholder: "TestDisk, https://www.cgsecurity.org"
+    validations:
+      required: true
+  - type: textarea
+    id: why
+    attributes:
+      label: When would you reach for it?
+      description: The problem it solves that nothing in Toolshed solves yet. For apps, add the winget ID if you know it.
+    validations:
+      required: true
+  - type: checkboxes
+    id: rules
+    attributes:
+      label: Checks
+      options:
+        - label: It is free, comes from its publisher, and is not an activation script, crack or licence workaround.
+          required: true

@@ -1,0 +1,72 @@
+name: Tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  schedule:
+    # Every Monday: do the pinned downloads still exist, match their checksums and carry their signatures?
+    - cron: '23 6 * * 1'
+    # Every other day only: does the address still serve this script?
+    - cron: '23 6 * * 0,2-6'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tests-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  tools:
+    name: Tools, downloads and window
+    if: github.event_name != 'schedule' || github.event.schedule == '23 6 * * 1'
+    runs-on: windows-2025
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Test the tools
+        shell: powershell
+        run: .\tests\Test-Tools.ps1
+      - name: Test the window
+        shell: powershell
+        run: |
+          powershell.exe -NoProfile -ExecutionPolicy Bypass -STA -File tests\Test-Window.ps1
+          exit $LASTEXITCODE
+      - name: Build the website
+        shell: powershell
+        run: .\site\build.ps1
+
+  live:
+    name: The address serves this script
+    # Not in forks: their script is allowed to differ from the one at the address.
+    if: github.repository == 'candygoogy/toolshed' && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch')
+    runs-on: windows-2025
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Compare what Windows PowerShell gets with the repository
+        shell: powershell
+        run: |
+          $ErrorActionPreference = 'Stop'
+          Invoke-WebRequest -UseBasicParsing https://utility.candygoogy.dev/toolshed.ps1 -OutFile live.ps1
+          $live = (Get-FileHash live.ps1).Hash
+          $here = (Get-FileHash toolshed.ps1).Hash
+          "live $live"; "repository $here"
+          if ($live -ne $here) { throw 'The address serves a different script than the repository.' }
+          $asked = [Text.Encoding]::ASCII.GetBytes((Invoke-RestMethod https://utility.candygoogy.dev))
+          $hash = [BitConverter]::ToString([Security.Cryptography.SHA256]::Create().ComputeHash($asked)) -replace '-'
+          if ($hash -ne $here) { throw 'PowerShell gets something else than the script at the bare address.' }
+      - name: Compare what PowerShell 7 gets with the repository
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $asked = [Text.Encoding]::ASCII.GetBytes((Invoke-RestMethod https://utility.candygoogy.dev))
+          $hash = [Convert]::ToHexString([Security.Cryptography.SHA256]::HashData($asked))
+          if ($hash -ne (Get-FileHash toolshed.ps1).Hash) { throw 'PowerShell 7 gets something else than the script at the bare address.' }

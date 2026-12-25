@@ -1,0 +1,5 @@
+# The script is read by Windows PowerShell and hashed at start: keep its bytes the same everywhere.
+*.ps1 text eol=lf
+*.png binary
+*.webp binary
+*.woff2 binary
