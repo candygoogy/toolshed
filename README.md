@@ -15,6 +15,8 @@ irm https://utility.candygoogy.dev | iex
 
 Paste that into PowerShell on Windows 10 (version 1803 or newer) or Windows 11. Nothing gets installed, and opening the window changes nothing.
 
+Open PowerShell first, then paste. Microsoft Defender can block the command when PowerShell is started with it, as in `powershell -Command "irm ... | iex"`, because malware often starts that way.
+
 <picture>
   <source media="(prefers-color-scheme: light)" srcset=".github/readme/repair-light.png">
   <img src=".github/readme/repair-dark.png" alt="The Repair page of Toolshed: create a restore point, repair system files, repair the Windows image, scan the system drive, reset Windows Update and reset the network stack, each with a Run button">
