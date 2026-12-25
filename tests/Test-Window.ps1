@@ -8,7 +8,11 @@
     powershell.exe -NoProfile -ExecutionPolicy Bypass -STA -File tests\Test-Window.ps1
 #>
 [CmdletBinding()]
-param([string]$Script)
+param(
+    [string]$Script,
+    # Behave as if Windows animations are turned off (Settings > Accessibility > Visual effects).
+    [switch]$NoMotion
+)
 $ErrorActionPreference = 'Stop'
 if (-not $Script) { $Script = Join-Path (Split-Path $PSScriptRoot -Parent) 'toolshed.ps1' }
 if ([Threading.Thread]::CurrentThread.ApartmentState -ne 'STA') { throw 'Start this with powershell.exe -STA.' }
@@ -26,6 +30,13 @@ foreach ($swap in @(
     $text = $text.Replace($swap[0], $swap[1])
 }
 
+if ($NoMotion) {
+    $asks = '[Windows.SystemParameters]::ClientAreaAnimation'
+    if (-not $text.Contains($asks)) { throw ('Not found: ' + $asks) }
+    $text = $text.Replace($asks, '$false')
+}
+
+$global:ToolshedMoves = -not $NoMotion
 $global:ToolshedError = ''
 $global:ToolshedFailures = 0
 $global:ToolshedWalk = {
@@ -64,7 +75,7 @@ $global:ToolshedWalk = {
         $turn.RoutedEvent = [Windows.UIElement]::PreviewMouseWheelEvent
         $View.RaiseEvent($turn)
     }
-    $moves = [Windows.SystemParameters]::ClientAreaAnimation
+    $moves = $global:ToolshedMoves -and [Windows.SystemParameters]::ClientAreaAnimation
     if (-not $moves) { Write-Host 'info Windows animations are off here: only the end states are checked' }
 
     $window.ShowInTaskbar = $false; $window.ShowActivated = $false

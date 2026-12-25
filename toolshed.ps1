@@ -1801,7 +1801,13 @@ if ($failed) { throw ('Not installed: ' + ($failed -join ', ') + '. See the mess
     }
     function Move-Page($View, [double]$By) {
         $from = $View.VerticalOffset
-        if (-not [Windows.SystemParameters]::ClientAreaAnimation) { Stop-Glide; $View.ScrollToVerticalOffset($from + $By); return }
+        if (-not [Windows.SystemParameters]::ClientAreaAnimation) {
+            Stop-Glide
+            $View.ScrollToVerticalOffset($from + $By)
+            # The page moves at the next layout. Without one here, a quick second turn would start from the old place.
+            $View.UpdateLayout()
+            return
+        }
         if (-not [object]::ReferenceEquals($glide.View, $View)) {
             Stop-Glide
             if (($By -lt 0 -and $from -le 0) -or ($By -gt 0 -and $from -ge $View.ScrollableHeight)) { return }
